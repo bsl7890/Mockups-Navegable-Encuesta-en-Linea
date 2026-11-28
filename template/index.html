@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Encuesta en Línea - Mockup Navegable</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/inter@latest/latin-400-normal.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/inter@latest/latin-500-normal.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/inter@latest/latin-600-normal.css">
+<link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+  <!-- ============ LOGIN ============ -->
+  <div id="view-login" class="min-h-screen flex items-center justify-center p-4">
+    <div class="card w-full max-w-md p-8">
+      <div class="flex items-center gap-3 mb-6">
+        <div class="w-10 h-10 bg-blue-600 rounded flex items-center justify-center text-white font-bold text-lg">✓</div>
+        <div>
+          <h1 class="text-xl font-semibold text-gray-900">Encuesta en línea</h1>
+          <p class="text-sm text-gray-500">Iniciar sesión</p>
+        </div>
+      </div>
+
+      <div class="mb-4">
+        <label class="block text-sm font-medium text-gray-700 mb-1">Usuario / Correo</label>
+        <select id="login-user" class="select">
+          <option value="">Selecciona un usuario...</option>
+          <option value="jocelyn">Jocelyn (Product Owner)</option>
+          <option value="benjamin">Benjamín (Scrum Master)</option>
+          <option value="matias">Matías (Desarrollo)</option>
+          <option value="usuario">Usuario (encuestado)</option>
+        </select>
+      </div>
+
+      <div class="mb-5">
+        <label class="block text-sm font-medium text-gray-700 mb-1">Contraseña</label>
+        <input type="password" id="login-pass" class="input" placeholder="••••••••">
+      </div>
+
+      <button onclick="doLogin()" class="btn btn-primary w-full">Ingresar</button>
+
+      <p class="text-xs text-gray-500 mt-4 text-center">
+        admins → <b>admin123</b> · usuario → <b>1234</b>
+      </p>
+
+      <div id="login-error" class="hidden mt-3 p-3 bg-red-50 border border-red-200 rounded text-sm text-red-700"></div>
+    </div>
+  </div>
+
+  <!-- ============ APP LAYOUT ============ -->
+  <div id="app-layout" class="hidden-view">
+    <!-- Mobile top bar -->
+    <div class="mobile-top sticky top-0 z-40 bg-white border-b border-gray-200 px-4 py-3 items-center justify-between">
+      <div class="flex items-center gap-2">
+        <button onclick="toggleSidebar()" class="btn btn-ghost btn-sm">☰</button>
+        <div class="w-8 h-8 bg-blue-600 rounded flex items-center justify-center text-white font-bold">✓</div>
+        <span class="font-semibold text-gray-900">Encuesta en línea</span>
+      </div>
+      <button onclick="doLogout()" class="btn btn-ghost btn-sm">Salir</button>
+    </div>
+
+    <div class="flex min-h-screen">
+      <!-- Sidebar -->
+      <aside id="sidebar" class="sidebar w-60 bg-white border-r border-gray-200 min-h-screen flex-shrink-0">
+        <div class="p-4 border-b border-gray-100">
+          <div class="flex items-center gap-2">
+            <div class="w-9 h-9 bg-blue-600 rounded flex items-center justify-center text-white font-bold">✓</div>
+            <div>
+              <p class="font-semibold text-gray-900 text-sm">Encuesta en línea</p>
+              <p class="text-xs text-gray-500">Mockup navegable</p>
+            </div>
+          </div>
+        </div>
+        <nav class="p-3 space-y-1" id="admin-nav">
+          <button onclick="showView('dashboard')" class="nav-link active" data-nav="dashboard">📋 Encuestas</button>
+          <button onclick="showView('create')" class="nav-link" data-nav="create">➕ Nueva encuesta</button>
+          <button onclick="showView('results')" class="nav-link" data-nav="results">📈 Resultados</button>
+        </nav>
+        <div class="p-3 border-t border-gray-100 mt-auto">
+          <div class="flex items-center gap-2 p-2">
+            <div id="user-avatar" class="w-8 h-8 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center font-semibold text-sm">JS</div>
+            <div class="flex-1 min-w-0">
+              <p id="user-name" class="text-sm font-medium text-gray-900 truncate">Jocelyn Sepúlveda</p>
+              <p id="user-role" class="text-xs text-gray-500 truncate">Product Owner</p>
+            </div>
+            <button onclick="doLogout()" class="btn btn-ghost btn-sm" title="Salir">⎋</button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main -->
+      <main class="flex-1 min-w-0">
+        <!-- ===== DASHBOARD ===== -->
+        <div id="view-dashboard" class="p-4 md:p-8 fade">
+          <div class="flex flex-col md:flex-row md:items-center justify-between mb-6 gap-3">
+            <div>
+              <h2 class="text-2xl font-semibold text-gray-900">Mis encuestas</h2>
+              <p class="text-sm text-gray-500">Gestiona, activa y analiza tus sondeos</p>
+            </div>
+            <button onclick="showView('create')" class="btn btn-primary">+ Nueva encuesta</button>
+          </div>
+
+          <!-- Stats -->
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
+            <div class="stat-card">
+              <p class="text-xs text-gray-500 uppercase font-medium">Total</p>
+              <p id="stat-total" class="text-2xl font-semibold text-gray-900 mt-1">0</p>
+            </div>
+            <div class="stat-card">
+              <p class="text-xs text-gray-500 uppercase font-medium">Activas</p>
+              <p id="stat-active" class="text-2xl font-semibold text-gray-900 mt-1">0</p>
+            </div>
+            <div class="stat-card">
+              <p class="text-xs text-gray-500 uppercase font-medium">Cerradas</p>
+              <p id="stat-closed" class="text-2xl font-semibold text-gray-900 mt-1">0</p>
+            </div>
+            <div class="stat-card">
+              <p class="text-xs text-gray-500 uppercase font-medium">Respuestas</p>
+              <p id="stat-responses" class="text-2xl font-semibold text-gray-900 mt-1">0</p>
+            </div>
+          </div>
+
+          <!-- List -->
+          <div class="card overflow-hidden">
+            <div class="p-4 border-b border-gray-100 flex items-center justify-between">
+              <h3 class="font-medium text-gray-900">Listado</h3>
+              <input id="search-input" oninput="renderSurveys()" type="text" placeholder="Buscar..." class="input" style="width: 180px; padding: 6px 10px;">
+            </div>
+            <div id="survey-list" class="divide-y divide-gray-100"></div>
+            <div id="empty-list" class="hidden p-8 text-center text-gray-500 text-sm">
+              No hay encuestas. Crea la primera.
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== CREATE / EDIT ===== -->
+        <div id="view-create" class="hidden-view p-4 md:p-8 fade">
+          <button onclick="showView('dashboard')" class="btn btn-ghost btn-sm mb-4">← Volver</button>
+          <h2 id="form-title" class="text-2xl font-semibold text-gray-900 mb-1">Nueva encuesta</h2>
+          <p class="text-sm text-gray-500 mb-6">Completa la información y agrega preguntas</p>
+
+          <div class="grid lg:grid-cols-3 gap-6">
+            <div class="lg:col-span-2 space-y-5">
+              <div class="card p-5">
+                <h3 class="font-medium text-gray-900 mb-3">Información general</h3>
+                <div class="space-y-3">
+                  <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Título</label>
+                    <input id="f-title" type="text" class="input" placeholder="Ej: Encuesta de satisfacción">
+                  </div>
+                  <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Descripción</label>
+                    <textarea id="f-desc" rows="2" class="textarea" placeholder="Breve descripción..."></textarea>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card p-5">
+                <div class="flex items-center justify-between mb-3">
+                  <h3 class="font-medium text-gray-900">Preguntas</h3>
+                  <span id="q-count" class="text-sm text-gray-500">0 preguntas</span>
+                </div>
+                <div id="questions-list" class="space-y-3"></div>
+                <button onclick="addQuestion()" class="btn btn-secondary w-full mt-4">+ Agregar pregunta</button>
+              </div>
+            </div>
+
+            <div class="space-y-4">
+              <div class="card p-5">
+                <h3 class="font-medium text-gray-900 mb-3">Configuración</h3>
+                <div class="space-y-3">
+                  <label class="flex items-center justify-between text-sm">
+                    <span class="text-gray-700">Anónima</span>
+                    <input id="f-anon" type="checkbox" checked>
+                  </label>
+                  <label class="flex items-center justify-between text-sm">
+                    <span class="text-gray-700">Requerir inicio de sesión</span>
+                    <input id="f-login" type="checkbox" checked>
+                  </label>
+                  <div>
+                    <label class="block text-sm text-gray-700 mb-1">Fecha de cierre</label>
+                    <input id="f-close" type="date" class="input">
+                  </div>
+                </div>
+              </div>
+              <div class="space-y-2">
+                <button onclick="saveSurvey('active')" class="btn btn-primary w-full">Guardar y activar</button>
+                <button onclick="saveSurvey('draft')" class="btn btn-secondary w-full">Guardar como borrador</button>
+                <button onclick="showView('dashboard')" class="btn btn-ghost w-full">Cancelar</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== ANSWER ===== -->
+        <div id="view-answer" class="hidden-view p-4 md:p-8 fade">
+          <button onclick="goBackFromAnswer()" class="btn btn-ghost btn-sm mb-4">← Volver</button>
+          <div class="max-w-2xl mx-auto">
+            <div class="card overflow-hidden">
+              <div class="bg-blue-600 p-6 text-white">
+                <p class="text-sm text-blue-100 mb-1">Encuesta activa</p>
+                <h2 id="ans-title" class="text-2xl font-semibold"></h2>
+                <p id="ans-desc" class="text-blue-100 mt-2 text-sm"></p>
+              </div>
+              <form id="answer-form" onsubmit="submitAnswer(event)" class="p-6 space-y-5"></form>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== RESULTS ===== -->
+        <div id="view-results" class="hidden-view p-4 md:p-8 fade">
+          <button onclick="showView('dashboard')" class="btn btn-ghost btn-sm mb-4">← Volver</button>
+          <div class="flex flex-col md:flex-row md:items-center justify-between mb-6 gap-3">
+            <div>
+              <h2 class="text-2xl font-semibold text-gray-900">Resultados</h2>
+              <p id="res-subtitle" class="text-sm text-gray-500">Selecciona una encuesta para ver sus resultados</p>
+            </div>
+            <button onclick="alert('Función disponible en Fase 2: exportación a Excel.')" class="btn btn-secondary">⬇ Exportar a Excel (Fase 2)</button>
+          </div>
+
+          <div id="no-results" class="card p-8 text-center text-gray-500 text-sm">
+            Selecciona una encuesta desde el panel para ver sus resultados.
+          </div>
+
+          <div id="results-content" class="hidden-view space-y-6">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+              <div class="stat-card">
+                <p class="text-xs text-gray-500 uppercase font-medium">Total respuestas</p>
+                <p id="r-total" class="text-2xl font-semibold text-gray-900 mt-1">0</p>
+              </div>
+              <div class="stat-card">
+                <p class="text-xs text-gray-500 uppercase font-medium">Completas</p>
+                <p id="r-complete" class="text-2xl font-semibold text-gray-900 mt-1">0</p>
+              </div>
+              <div class="stat-card">
+                <p class="text-xs text-gray-500 uppercase font-medium">Promedio</p>
+                <p id="r-avg" class="text-2xl font-semibold text-gray-900 mt-1">-</p>
+              </div>
+              <div class="stat-card">
+                <p class="text-xs text-gray-500 uppercase font-medium">Última respuesta</p>
+                <p id="r-last" class="text-sm font-medium text-gray-900 mt-2">-</p>
+              </div>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-5">
+              <div class="card p-5">
+                <h3 class="font-medium text-gray-900 mb-3">Distribución de respuestas</h3>
+                <div style="height: 260px;"><canvas id="chart-distrib"></canvas></div>
+              </div>
+              <div class="card p-5">
+                <h3 class="font-medium text-gray-900 mb-3">Respuestas por día</h3>
+                <div style="height: 260px;"><canvas id="chart-days"></canvas></div>
+              </div>
+            </div>
+
+            <div class="card p-5">
+              <h3 class="font-medium text-gray-900 mb-3">Comentarios recientes</h3>
+              <div id="comments-list" class="space-y-2"></div>
+              <p id="no-comments" class="hidden text-sm text-gray-500 text-center py-4">Sin comentarios aún.</p>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+
+  <div id="toast" class="toast"></div>
+  <script src="/static/js/app.js"></script>
+</body>
+</html>
