@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/inter@latest/latin-500-normal.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/inter@latest/latin-600-normal.css">
 <link rel="stylesheet" href="/static/css/style.css">
+
 </head>
 <body>
 
@@ -17,7 +18,7 @@
   <div id="view-login" class="min-h-screen flex items-center justify-center p-4">
     <div class="card w-full max-w-md p-8">
       <div class="flex items-center gap-3 mb-6">
-        <div class="w-10 h-10 bg-blue-600 rounded flex items-center justify-center text-white font-bold text-lg">✓</div>
+        <div class="w-10 h-10 bg-blue-600 rounded flex items-center justify-center text-white font-bold text-sm">EL</div>
         <div>
           <h1 class="text-xl font-semibold text-gray-900">Encuesta en línea</h1>
           <p class="text-sm text-gray-500">Iniciar sesión</p>
@@ -28,10 +29,10 @@
         <label class="block text-sm font-medium text-gray-700 mb-1">Usuario / Correo</label>
         <select id="login-user" class="select">
           <option value="">Selecciona un usuario...</option>
-          <option value="jocelyn">Jocelyn (Product Owner)</option>
-          <option value="benjamin">Benjamín (Scrum Master)</option>
-          <option value="matias">Matías (Desarrollo)</option>
-          <option value="usuario">Usuario (encuestado)</option>
+          <option value="jocelyn">Jocelyn Sepúlveda (Product Owner)</option>
+          <option value="benjamin">Benjamín Santander (Scrum Master)</option>
+          <option value="matias">Matías Santander (Desarrollo)</option>
+          <option value="usuario">Usuario normal (encuestado)</option>
         </select>
       </div>
 
@@ -43,10 +44,10 @@
       <button onclick="doLogin()" class="btn btn-primary w-full">Ingresar</button>
 
       <p class="text-xs text-gray-500 mt-4 text-center">
-        admins → <b>admin123</b> · usuario → <b>1234</b>
+        Demo: admins → <b>admin123</b> · usuario → <b>1234</b>
       </p>
 
-      <div id="login-error" class="hidden mt-3 p-3 bg-red-50 border border-red-200 rounded text-sm text-red-700"></div>
+      <div id="login-error" class="hidden-view mt-3 p-3 bg-red-50 border border-red-200 rounded text-sm text-red-700"></div>
     </div>
   </div>
 
@@ -55,9 +56,9 @@
     <!-- Mobile top bar -->
     <div class="mobile-top sticky top-0 z-40 bg-white border-b border-gray-200 px-4 py-3 items-center justify-between">
       <div class="flex items-center gap-2">
-        <button onclick="toggleSidebar()" class="btn btn-ghost btn-sm">☰</button>
-        <div class="w-8 h-8 bg-blue-600 rounded flex items-center justify-center text-white font-bold">✓</div>
-        <span class="font-semibold text-gray-900">Encuesta en línea</span>
+        <button onclick="toggleSidebar()" class="btn btn-ghost btn-sm">Menu</button>
+        <div class="w-7 h-7 bg-blue-600 rounded flex items-center justify-center text-white font-bold text-xs">EL</div>
+        <span class="font-semibold text-gray-900 text-sm">Encuesta en línea</span>
       </div>
       <button onclick="doLogout()" class="btn btn-ghost btn-sm">Salir</button>
     </div>
@@ -67,7 +68,7 @@
       <aside id="sidebar" class="sidebar w-60 bg-white border-r border-gray-200 min-h-screen flex-shrink-0">
         <div class="p-4 border-b border-gray-100">
           <div class="flex items-center gap-2">
-            <div class="w-9 h-9 bg-blue-600 rounded flex items-center justify-center text-white font-bold">✓</div>
+            <div class="w-9 h-9 bg-blue-600 rounded flex items-center justify-center text-white font-bold text-sm">EL</div>
             <div>
               <p class="font-semibold text-gray-900 text-sm">Encuesta en línea</p>
               <p class="text-xs text-gray-500">Mockup navegable</p>
@@ -75,9 +76,9 @@
           </div>
         </div>
         <nav class="p-3 space-y-1" id="admin-nav">
-          <button onclick="showView('dashboard')" class="nav-link active" data-nav="dashboard">📋 Encuestas</button>
-          <button onclick="showView('create')" class="nav-link" data-nav="create">➕ Nueva encuesta</button>
-          <button onclick="showView('results')" class="nav-link" data-nav="results">📈 Resultados</button>
+          <button onclick="showView('dashboard')" class="nav-link active" data-nav="dashboard">Encuestas</button>
+          <button onclick="showView('create')" class="nav-link" data-nav="create">Nueva encuesta</button>
+          <button onclick="showView('results')" class="nav-link" data-nav="results">Resultados</button>
         </nav>
         <div class="p-3 border-t border-gray-100 mt-auto">
           <div class="flex items-center gap-2 p-2">
@@ -86,13 +87,14 @@
               <p id="user-name" class="text-sm font-medium text-gray-900 truncate">Jocelyn Sepúlveda</p>
               <p id="user-role" class="text-xs text-gray-500 truncate">Product Owner</p>
             </div>
-            <button onclick="doLogout()" class="btn btn-ghost btn-sm" title="Salir">⎋</button>
+            <button onclick="doLogout()" class="btn btn-ghost btn-sm" title="Salir">Salir</button>
           </div>
         </div>
       </aside>
 
       <!-- Main -->
       <main class="flex-1 min-w-0">
+
         <!-- ===== DASHBOARD ===== -->
         <div id="view-dashboard" class="p-4 md:p-8 fade">
           <div class="flex flex-col md:flex-row md:items-center justify-between mb-6 gap-3">
@@ -130,7 +132,7 @@
               <input id="search-input" oninput="renderSurveys()" type="text" placeholder="Buscar..." class="input" style="width: 180px; padding: 6px 10px;">
             </div>
             <div id="survey-list" class="divide-y divide-gray-100"></div>
-            <div id="empty-list" class="hidden p-8 text-center text-gray-500 text-sm">
+            <div id="empty-list" class="hidden-view p-8 text-center text-gray-500 text-sm">
               No hay encuestas. Crea la primera.
             </div>
           </div>
@@ -138,7 +140,7 @@
 
         <!-- ===== CREATE / EDIT ===== -->
         <div id="view-create" class="hidden-view p-4 md:p-8 fade">
-          <button onclick="showView('dashboard')" class="btn btn-ghost btn-sm mb-4">← Volver</button>
+          <button onclick="showView('dashboard')" class="btn btn-ghost btn-sm mb-4">Volver</button>
           <h2 id="form-title" class="text-2xl font-semibold text-gray-900 mb-1">Nueva encuesta</h2>
           <p class="text-sm text-gray-500 mb-6">Completa la información y agrega preguntas</p>
 
@@ -197,7 +199,7 @@
 
         <!-- ===== ANSWER ===== -->
         <div id="view-answer" class="hidden-view p-4 md:p-8 fade">
-          <button onclick="goBackFromAnswer()" class="btn btn-ghost btn-sm mb-4">← Volver</button>
+          <button onclick="goBackFromAnswer()" class="btn btn-ghost btn-sm mb-4">Volver</button>
           <div class="max-w-2xl mx-auto">
             <div class="card overflow-hidden">
               <div class="bg-blue-600 p-6 text-white">
@@ -210,15 +212,25 @@
           </div>
         </div>
 
+        <!-- ===== ANSWER LIST (usuario normal) ===== -->
+        <div id="view-answerList" class="hidden-view p-4 md:p-8 fade">
+          <h2 class="text-2xl font-semibold text-gray-900 mb-1">Encuestas disponibles</h2>
+          <p class="text-sm text-gray-500 mb-6">Selecciona una encuesta activa para responder</p>
+          <div id="answerList-grid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+          <div id="answerList-empty" class="hidden-view card p-8 text-center text-gray-500 text-sm">
+            No hay encuestas activas en este momento.
+          </div>
+        </div>
+
         <!-- ===== RESULTS ===== -->
         <div id="view-results" class="hidden-view p-4 md:p-8 fade">
-          <button onclick="showView('dashboard')" class="btn btn-ghost btn-sm mb-4">← Volver</button>
+          <button onclick="showView('dashboard')" class="btn btn-ghost btn-sm mb-4">Volver</button>
           <div class="flex flex-col md:flex-row md:items-center justify-between mb-6 gap-3">
             <div>
               <h2 class="text-2xl font-semibold text-gray-900">Resultados</h2>
               <p id="res-subtitle" class="text-sm text-gray-500">Selecciona una encuesta para ver sus resultados</p>
             </div>
-            <button onclick="alert('Función disponible en Fase 2: exportación a Excel.')" class="btn btn-secondary">⬇ Exportar a Excel (Fase 2)</button>
+            <button onclick="alert('Función disponible Proximamente.')" class="btn btn-secondary">Exportar a Excel</button>
           </div>
 
           <div id="no-results" class="card p-8 text-center text-gray-500 text-sm">
@@ -259,16 +271,17 @@
             <div class="card p-5">
               <h3 class="font-medium text-gray-900 mb-3">Comentarios recientes</h3>
               <div id="comments-list" class="space-y-2"></div>
-              <p id="no-comments" class="hidden text-sm text-gray-500 text-center py-4">Sin comentarios aún.</p>
+              <p id="no-comments" class="hidden-view text-sm text-gray-500 text-center py-4">Sin comentarios aún.</p>
             </div>
           </div>
         </div>
+
       </main>
     </div>
   </div>
 
-
   <div id="toast" class="toast"></div>
+
   <script src="/static/js/app.js"></script>
 </body>
 </html>

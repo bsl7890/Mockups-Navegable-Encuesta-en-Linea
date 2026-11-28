@@ -10,6 +10,7 @@ let currentUser = null;
 let editingId = null;
 let answeringId = null;
 let currentQuestions = [];
+let answeredSurveys = new Set();
 
 // Seed data
 let surveys = [
@@ -61,11 +62,11 @@ function doLogin() {
   const userKey = document.getElementById('login-user').value;
   const pass = document.getElementById('login-pass').value;
   const errEl = document.getElementById('login-error');
-  errEl.classList.add('hidden');
+  errEl.classList.add('hidden-view');
 
-  if (!userKey) { errEl.textContent = 'Selecciona un usuario.'; errEl.classList.remove('hidden'); return; }
+  if (!userKey) { errEl.textContent = 'Selecciona un usuario.'; errEl.classList.remove('hidden-view'); return; }
   const user = USERS[userKey];
-  if (user.pass !== pass) { errEl.textContent = 'Contraseña incorrecta.'; errEl.classList.remove('hidden'); return; }
+  if (user.pass !== pass) { errEl.textContent = 'Contraseña incorrecta.'; errEl.classList.remove('hidden-view'); return; }
 
   currentUser = { key: userKey, ...user };
   document.getElementById('view-login').classList.add('hidden-view');
@@ -75,10 +76,9 @@ function doLogin() {
   document.getElementById('user-role').textContent = user.role;
   document.getElementById('user-avatar').textContent = user.initials;
 
-  // User role: hide admin-only nav
   if (!user.admin) {
     document.getElementById('admin-nav').innerHTML = `
-      <button onclick="showView('answerList')" class="nav-link active" data-nav="answerList">📝 Encuestas disponibles</button>
+      <button onclick="showView('answerList')" class="nav-link active" data-nav="answerList">Encuestas disponibles</button>
     `;
     showView('answerList');
   } else {
@@ -88,29 +88,25 @@ function doLogin() {
 
 function doLogout() {
   currentUser = null;
+  answeredSurveys.clear();
   document.getElementById('app-layout').classList.add('hidden-view');
   document.getElementById('view-login').classList.remove('hidden-view');
   document.getElementById('login-user').value = '';
   document.getElementById('login-pass').value = '';
-  // Reset nav
   document.getElementById('admin-nav').innerHTML = `
-    <button onclick="showView('dashboard')" class="nav-link active" data-nav="dashboard">📋 Encuestas</button>
-    <button onclick="showView('create')" class="nav-link" data-nav="create">➕ Nueva encuesta</button>
-    <button onclick="showView('results')" class="nav-link" data-nav="results">📈 Resultados</button>
+    <button onclick="showView('dashboard')" class="nav-link active" data-nav="dashboard">Encuestas</button>
+    <button onclick="showView('create')" class="nav-link" data-nav="create">Nueva encuesta</button>
+    <button onclick="showView('results')" class="nav-link" data-nav="results">Resultados</button>
   `;
 }
 
 /* ================== NAVIGATION ================== */
 function showView(name) {
-  // Special: answer list for normal user
-  if (name === 'answerList') {
-    renderAnswerList();
-    return;
-  }
-  ['dashboard','create','results','answer'].forEach(v => {
+  ['dashboard','create','results','answer','answerList'].forEach(v => {
     const el = document.getElementById('view-' + v);
     if (el) el.classList.add('hidden-view');
   });
+
   const target = document.getElementById('view-' + name);
   if (target) {
     target.classList.remove('hidden-view');
@@ -118,14 +114,18 @@ function showView(name) {
     void target.offsetWidth;
     target.classList.add('fade');
   }
-  // Update nav
+
   document.querySelectorAll('.nav-link').forEach(el => el.classList.remove('active'));
   const navBtn = document.querySelector(`.nav-link[data-nav="${name}"]`);
   if (navBtn) navBtn.classList.add('active');
 
+  document.getElementById('sidebar').classList.remove('open');
+
   if (name === 'dashboard') renderSurveys();
   if (name === 'create' && !editingId) resetForm();
   if (name === 'results') renderResultsEmpty();
+  if (name === 'answerList') renderAnswerList();
+
   window.scrollTo(0, 0);
 }
 
@@ -140,7 +140,6 @@ function renderSurveys() {
   const empty = document.getElementById('empty-list');
   const filtered = surveys.filter(s => s.title.toLowerCase().includes(search));
 
-  // Stats
   document.getElementById('stat-total').textContent = surveys.length;
   document.getElementById('stat-active').textContent = surveys.filter(s => s.status === 'active').length;
   document.getElementById('stat-closed').textContent = surveys.filter(s => s.status === 'closed').length;
@@ -148,10 +147,10 @@ function renderSurveys() {
 
   if (filtered.length === 0) {
     list.innerHTML = '';
-    empty.classList.remove('hidden');
+    empty.classList.remove('hidden-view');
     return;
   }
-  empty.classList.add('hidden');
+  empty.classList.add('hidden-view');
 
   list.innerHTML = filtered.map(s => {
     const badge = s.status === 'active' ? '<span class="badge badge-active">Activa</span>'
@@ -169,9 +168,15 @@ function renderSurveys() {
         actions += `<button onclick="toggleStatus(${s.id})" class="btn btn-success btn-sm">Activar</button>`;
       }
       actions += `<button onclick="openResults(${s.id})" class="btn btn-secondary btn-sm">Resultados</button>`;
+      actions += `<button onclick="deleteSurvey(${s.id})" class="btn btn-ghost btn-sm">Eliminar</button>`;
     } else {
       if (s.status === 'active') {
-        actions += `<button onclick="openAnswer(${s.id})" class="btn btn-primary btn-sm">Responder</button>`;
+        const alreadyAnswered = answeredSurveys.has(s.id);
+        if (alreadyAnswered) {
+          actions += `<button class="btn btn-secondary btn-sm" disabled style="opacity:0.6;cursor:not-allowed;">Respondida</button>`;
+        } else {
+          actions += `<button onclick="openAnswer(${s.id})" class="btn btn-primary btn-sm">Responder</button>`;
+        }
       }
     }
 
@@ -202,6 +207,13 @@ function toggleStatus(id) {
     s.status = 'active';
     toast('Encuesta activada');
   }
+  renderSurveys();
+}
+
+function deleteSurvey(id) {
+  if (!confirm('¿Eliminar esta encuesta? Esta acción no se puede deshacer.')) return;
+  surveys = surveys.filter(s => s.id !== id);
+  toast('Encuesta eliminada');
   renderSurveys();
 }
 
@@ -277,7 +289,7 @@ function renderQuestions() {
           <div class="option-row">
             <span class="text-gray-400 text-sm">${q.type === 'radio' ? '○' : '☐'}</span>
             <input type="text" value="${escapeHtml(o)}" oninput="updateOption(${i},${j},this.value)" class="input" style="padding: 5px 8px; font-size: 13px;">
-            <button onclick="removeOption(${i},${j})" class="btn btn-ghost btn-sm" title="Quitar">✕</button>
+            <button onclick="removeOption(${i},${j})" class="btn btn-ghost btn-sm" title="Quitar">Quitar</button>
           </div>
         `).join('') +
         `<button onclick="addOption(${i})" class="btn btn-ghost btn-sm mt-1">+ Agregar opción</button>
@@ -293,7 +305,7 @@ function renderQuestions() {
             <option value="checkbox" ${q.type==='checkbox'?'selected':''}>Casillas</option>
             <option value="text" ${q.type==='text'?'selected':''}>Texto libre</option>
           </select>
-          <button onclick="removeQuestion(${i})" class="btn btn-ghost btn-sm" title="Eliminar">🗑</button>
+          <button onclick="removeQuestion(${i})" class="btn btn-ghost btn-sm" title="Eliminar">Eliminar</button>
         </div>
         <div class="ml-8">
           <p class="text-xs text-gray-500 mb-1">${typeLabel}</p>
@@ -308,7 +320,6 @@ function saveSurvey(status) {
   const title = document.getElementById('f-title').value.trim();
   if (!title) { toast('El título es obligatorio'); return; }
   if (currentQuestions.length === 0) { toast('Agrega al menos una pregunta'); return; }
-  // Validate questions have text
   for (let i = 0; i < currentQuestions.length; i++) {
     if (!currentQuestions[i].text.trim()) { toast(`La pregunta ${i+1} necesita texto`); return; }
   }
@@ -346,6 +357,8 @@ function saveSurvey(status) {
 function openAnswer(id) {
   const s = surveys.find(x => x.id === id);
   if (!s || s.status !== 'active') { toast('Encuesta no disponible'); return; }
+  if (answeredSurveys.has(id)) { toast('Ya respondiste esta encuesta'); return; }
+
   answeringId = id;
   document.getElementById('ans-title').textContent = s.title;
   document.getElementById('ans-desc').textContent = s.desc || '';
@@ -378,7 +391,7 @@ function openAnswer(id) {
     `;
   }).join('') + `
     <div class="flex items-center gap-2 text-xs text-gray-500 bg-blue-50 p-3 rounded border border-blue-100">
-      <span>🔒</span> Tus respuestas son privadas. ${s.anon ? 'Esta encuesta es anónima.' : ''}
+      <span>Tus respuestas son privadas.</span> ${s.anon ? '<span>Esta encuesta es anónima.</span>' : ''}
     </div>
     <button type="submit" class="btn btn-primary w-full">Enviar respuestas</button>
   `;
@@ -389,6 +402,8 @@ function submitAnswer(e) {
   e.preventDefault();
   const s = surveys.find(x => x.id === answeringId);
   if (!s) return;
+  if (answeredSurveys.has(s.id)) { toast('Ya respondiste esta encuesta'); return; }
+
   const answers = s.questions.map((q, i) => {
     if (q.type === 'radio') {
       const el = document.querySelector(`input[name="a${i}"]:checked`);
@@ -399,8 +414,11 @@ function submitAnswer(e) {
       return document.querySelector(`textarea[name="a${i}"]`).value;
     }
   });
+
   s.responses.push({ answers, date: new Date().toISOString().split('T')[0] });
-  toast('¡Respuesta enviada correctamente!');
+  answeredSurveys.add(s.id);
+  toast('Respuesta enviada correctamente');
+
   if (currentUser.admin) {
     showView('dashboard');
   } else {
@@ -416,44 +434,33 @@ function goBackFromAnswer() {
 /* Answer list for normal user */
 function renderAnswerList() {
   const active = surveys.filter(s => s.status === 'active');
-  document.querySelectorAll('.nav-link').forEach(el => el.classList.remove('active'));
-  const navBtn = document.querySelector(`.nav-link[data-nav="answerList"]`);
-  if (navBtn) navBtn.classList.add('active');
+  const grid = document.getElementById('answerList-grid');
+  const empty = document.getElementById('answerList-empty');
 
-  ['dashboard','create','results','answer'].forEach(v => {
-    const el = document.getElementById('view-' + v);
-    if (el) el.classList.add('hidden-view');
-  });
-
-  const main = document.querySelector('main');
-  let container = document.getElementById('answerListContainer');
-  if (!container) {
-    container = document.createElement('div');
-    container.id = 'answerListContainer';
-    container.className = 'p-4 md:p-8 fade';
-    main.appendChild(container);
+  if (active.length === 0) {
+    grid.innerHTML = '';
+    empty.classList.remove('hidden-view');
+    return;
   }
-  container.classList.remove('hidden-view');
+  empty.classList.add('hidden-view');
 
-  container.innerHTML = `
-    <h2 class="text-2xl font-semibold text-gray-900 mb-1">Encuestas disponibles</h2>
-    <p class="text-sm text-gray-500 mb-6">Selecciona una encuesta activa para responder</p>
-    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-      ${active.length === 0 ? '<p class="text-gray-500 text-sm col-span-full">No hay encuestas activas en este momento.</p>' : ''}
-      ${active.map(s => `
-        <div class="card p-5 hover:border-blue-300 transition">
-          <div class="flex items-center gap-2 mb-2">
-            <span class="badge badge-active">Activa</span>
-          </div>
-          <h3 class="font-medium text-gray-900 mb-1">${s.title}</h3>
-          <p class="text-sm text-gray-500 mb-4 line-clamp-2">${s.desc || 'Sin descripción'}</p>
-          <p class="text-xs text-gray-500 mb-3">${s.questions.length} preguntas</p>
-          <button onclick="openAnswer(${s.id})" class="btn btn-primary w-full">Responder</button>
+  grid.innerHTML = active.map(s => {
+    const alreadyAnswered = answeredSurveys.has(s.id);
+    return `
+      <div class="card p-5 hover:border-blue-300 transition">
+        <div class="flex items-center gap-2 mb-2">
+          <span class="badge badge-active">Activa</span>
         </div>
-      `).join('')}
-    </div>
-  `;
-  window.scrollTo(0, 0);
+        <h3 class="font-medium text-gray-900 mb-1">${s.title}</h3>
+        <p class="text-sm text-gray-500 mb-4">${s.desc || 'Sin descripción'}</p>
+        <p class="text-xs text-gray-500 mb-3">${s.questions.length} preguntas</p>
+        ${alreadyAnswered
+          ? '<button class="btn btn-secondary w-full" disabled style="opacity:0.6;cursor:not-allowed;">Respondida</button>'
+          : `<button onclick="openAnswer(${s.id})" class="btn btn-primary w-full">Responder</button>`
+        }
+      </div>
+    `;
+  }).join('');
 }
 
 /* ================== RESULTS ================== */
@@ -467,6 +474,10 @@ function renderResultsEmpty() {
 function openResults(id) {
   const s = surveys.find(x => x.id === id);
   if (!s) return;
+
+  // Cambiar a la vista de resultados primero
+  showView('results');
+
   document.getElementById('res-subtitle').textContent = s.title + ' · ' + s.responses.length + ' respuestas';
   document.getElementById('no-results').classList.add('hidden-view');
   document.getElementById('results-content').classList.remove('hidden-view');
@@ -474,7 +485,6 @@ function openResults(id) {
   document.getElementById('r-total').textContent = s.responses.length;
   document.getElementById('r-complete').textContent = s.responses.filter(r => r.answers.every(a => a !== '' && a !== null && (Array.isArray(a) ? a.length > 0 : true))).length;
 
-  // Average of first radio question if exists
   const firstRadio = s.questions.findIndex(q => q.type === 'radio');
   if (firstRadio >= 0 && s.responses.length > 0) {
     const vals = s.responses.map(r => r.answers[firstRadio]).filter(a => typeof a === 'string');
@@ -491,15 +501,14 @@ function openResults(id) {
   const last = s.responses[s.responses.length - 1];
   document.getElementById('r-last').textContent = last ? last.date : '-';
 
-  // Charts
-  renderCharts(s);
+  // Renderizar gráficos después de que la vista sea visible
+  setTimeout(() => renderCharts(s), 50);
 
-  // Comments (text answers)
   const textQs = s.questions.map((q, i) => ({ q, i })).filter(x => x.q.type === 'text');
   const commentsList = document.getElementById('comments-list');
   const noComments = document.getElementById('no-comments');
   const allComments = [];
-  s.responses.forEach((r, ri) => {
+  s.responses.forEach(r => {
     textQs.forEach(tq => {
       const val = r.answers[tq.i];
       if (val && typeof val === 'string' && val.trim()) {
@@ -509,9 +518,9 @@ function openResults(id) {
   });
   if (allComments.length === 0) {
     commentsList.innerHTML = '';
-    noComments.classList.remove('hidden');
+    noComments.classList.remove('hidden-view');
   } else {
-    noComments.classList.add('hidden');
+    noComments.classList.add('hidden-view');
     commentsList.innerHTML = allComments.slice(-5).reverse().map(c => `
       <div class="p-3 bg-gray-50 rounded border border-gray-100">
         <p class="text-sm text-gray-800">"${escapeHtml(c.text)}"</p>
@@ -525,7 +534,6 @@ function renderCharts(s) {
   if (chartDistrib) chartDistrib.destroy();
   if (chartDays) chartDays.destroy();
 
-  // Distribution chart: first question
   const q = s.questions[0];
   const labels = q.options.length > 0 ? q.options : ['Respuestas'];
   const counts = labels.map(opt => s.responses.filter(r => {
@@ -541,7 +549,6 @@ function renderCharts(s) {
     options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { font: { size: 12 } } } }, cutout: '60%' }
   });
 
-  // Days chart
   const days = {};
   s.responses.forEach(r => { days[r.date] = (days[r.date] || 0) + 1; });
   const dayLabels = Object.keys(days).sort();
